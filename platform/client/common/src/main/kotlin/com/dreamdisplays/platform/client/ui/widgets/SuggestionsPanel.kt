@@ -26,6 +26,8 @@ import net.minecraft.resources.Identifier
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import net.minecraft.sounds.SoundEvents
 import org.lwjgl.glfw.GLFW
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -51,6 +53,9 @@ class SuggestionsPanel(
 
     /** When this returns false the panel is locked: it shows an "unavailable" notice and ignores input. */
     var available: () -> Boolean = { true }
+
+    /** Scale applied by the parent screen; scissor rectangles are not transformed by the pose stack. */
+    var scissorScale: Double = 1.0
 
     private var scrollOffset: Int = 0
     private var hoveredCard: Int = -1
@@ -242,7 +247,12 @@ class SuggestionsPanel(
         scrollOffset = scrollOffset.coerceIn(0, maxOff)
 
         val cards = controller.visibleCards
-        g.enableScissor(stripLeft, stripTop, stripRight, stripBottom)
+        g.enableScissor(
+            floor(stripLeft * scissorScale).toInt(),
+            floor(stripTop * scissorScale).toInt(),
+            ceil(stripRight * scissorScale).toInt(),
+            ceil(stripBottom * scissorScale).toInt(),
+        )
         hoveredCard = -1
         val rowY = if (vertical) 0 else stripTop + max(0, (viewportH - refCh) / 2)
         var pos = (if (vertical) stripTop else stripLeft) - scrollOffset

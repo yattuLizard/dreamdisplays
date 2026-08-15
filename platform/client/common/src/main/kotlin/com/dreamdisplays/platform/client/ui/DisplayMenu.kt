@@ -537,6 +537,7 @@ class DisplayMenu private constructor(
             suggestions.visible = true
             suggestions.setVertical(layout.suggestionsVertical)
             suggestions.setCompactCards(false)
+            suggestions.scissorScale = uiScale
             suggestions.place(suggestionsArea)
         } else {
             suggestions.visible = false
